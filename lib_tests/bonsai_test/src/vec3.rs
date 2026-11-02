@@ -1,9 +1,10 @@
 use paste::paste;
+use serde;
 use std::fmt;
 pub type FloatType = f32;
 pub type IntType = i32;
 
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Vec3 {
     pub x: FloatType,
     pub y: FloatType,

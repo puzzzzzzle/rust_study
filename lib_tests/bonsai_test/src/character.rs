@@ -1,3 +1,6 @@
+use std::thread::sleep;
+use std::time::Duration;
+
 use crate::actions::{GameAction, GameActionAdaptor};
 use crate::vec3::Vec3;
 use bonsai_bt;
@@ -132,15 +135,12 @@ impl GameActionAdaptor for Character {
                 }
             }
             GameAction::MoveToPos(pos) => {
-
                 // 这3种方式等价
                 // if let Some(ref move_target_val) = self.move_target {
                 // if let Some(move_target_val) = self.move_target.as_ref() {
-                if let Some( move_target_val) = &self.move_target {
+                if let Some(move_target_val) = &self.move_target {
                     if move_target_val != &pos {
-                        println!(
-                            "Character stop old target {move_target_val} and move to {pos}"
-                        );
+                        println!("Character stop old target {move_target_val} and move to {pos}");
                         // 移动中更新目标
                         self.move_target = Some(pos);
                     }
@@ -149,6 +149,7 @@ impl GameActionAdaptor for Character {
                     self.move_target = Some(pos);
                 };
                 let (arrived, _move_len, move_time) = self.move_tick(delta_time as f32);
+                // sleep(Duration::from_secs_f32(move_time));
                 if arrived {
                     (bonsai_bt::Success, delta_time - move_time as f64)
                 } else {
@@ -161,33 +162,46 @@ impl GameActionAdaptor for Character {
 
 #[cfg(test)]
 mod tests {
+    use std::{thread::sleep, time::Duration};
 
-    use super::*;
+use super::*;
     fn default_behavior() -> bonsai_bt::Behavior<GameAction> {
         bonsai_bt::Sequence(vec![
             bonsai_bt::Action(GameAction::IsAlive),
             bonsai_bt::Action(GameAction::SetPos(Vec3::new(1, 1, 1))),
-            bonsai_bt::Action(GameAction::MoveToPos(Vec3::new(6, 6, 6))),
+            bonsai_bt::Action(GameAction::MoveToPos(Vec3::new(600, 7, 6))),
         ])
+    }
+    #[test]
+    fn test_load_dump() -> Result<(), serde_json::Error> {
+        let bt = default_behavior();
+        let json = serde_json::to_string_pretty(&bt)?;
+        println!("{json}");
+        let loaded: bonsai_bt::Behavior<GameAction> = serde_json::from_str(&json)?;
+        let re_dump = serde_json::to_string_pretty(&loaded)?;
+        assert_eq!(json, re_dump);
+        Ok(())
     }
     #[test]
     fn test_behavior() {
         let character: Box<dyn GameActionAdaptor> = Box::new(Character::default());
         let mut bt = bonsai_bt::BT::new(default_behavior(), character);
-        for frame in 0..10 {
+        // let mut bt = bt.with_telemetry(9123).unwrap();
+        for frame in 0..10000 {
             println!("frame {} start", frame);
             let event: bonsai_bt::Event = bonsai_bt::UpdateArgs { dt: 1.0 }.into();
-            let Some((status, _remaing_dt)) = bt.tick(&event, &mut |args, character| {
+            let Some((status, remaing_dt)) = bt.tick(&event, &mut |args, character| {
                 character.do_action(*args.action, args.dt)
             }) else {
                 println!("tick return null status");
                 break;
             };
-            println!("frame={frame}, status={status:?}");
+            println!("frame={frame}, status={status:?}, remain_dt={remaing_dt}");
 
             if status != bonsai_bt::Running {
                 break;
             }
+            // sleep(Duration::from_secs_f64(remaing_dt));
         }
     }
 }

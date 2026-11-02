@@ -1,7 +1,9 @@
 use crate::vec3::Vec3;
 use bonsai_bt;
+use serde;
 
-#[derive(Debug, Clone, Copy)]
+
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 #[allow(dead_code)]
 pub enum GameAction {
     IsAlive,
