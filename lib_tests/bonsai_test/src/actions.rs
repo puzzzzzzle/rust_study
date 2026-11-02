@@ -1,9 +1,14 @@
-use crate::components::{FloatType, Pos, Vec3};
-use crate::entities::Charactor;
+use crate::vec3::Vec3;
+use bonsai_bt;
 
-pub fn actor_move(delta_time: FloatType, pos: &Pos, speed: &Vec3) -> Pos {
-    // 这两个等价
-    // pos.add_vec(&(speed.mul_scalar(delta_time)));
-    pos + &(speed * delta_time)
+#[derive(Debug, Clone, Copy)]
+#[allow(dead_code)]
+pub enum GameAction {
+    IsAlive,
+    MoveToPos(Vec3),
+    SetPos(Vec3),
 }
-
+#[allow(dead_code)]
+pub trait GameActionAdaptor {
+    fn do_action(&mut self,action: GameAction,delta_time:bonsai_bt::Float) -> (bonsai_bt::Status, bonsai_bt::Float);
+}

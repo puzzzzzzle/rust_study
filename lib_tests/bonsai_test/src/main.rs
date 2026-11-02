@@ -1,8 +1,8 @@
 mod errors;
-mod actions;
 mod behaviors;
-mod components;
-mod entities;
+mod vec3;
+mod character;
+mod actions;
 
 fn main() {
     println!("Hello, world!");

@@ -1,5 +1,5 @@
 use paste::paste;
-
+use std::fmt;
 pub type FloatType = f32;
 pub type IntType = i32;
 
@@ -8,6 +8,12 @@ pub struct Vec3 {
     pub x: FloatType,
     pub y: FloatType,
     pub z: FloatType,
+}
+
+impl fmt::Display for Vec3 {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{{{},{},{}}}", self.x, self.y, self.z)
+    }
 }
 pub trait Vec3NewAdaptor {
     fn to_float(self) -> FloatType;
@@ -31,19 +37,23 @@ impl Vec3 {
             z: z.to_float(),
         }
     }
-    pub fn zero() -> Self {
-        Vec3 {
-            x: 0.0,
-            y: 0.0,
-            z: 0.0,
-        }
+
+    pub const ZERO: Self = Self {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    pub const ONE: Self = Self {
+        x: 1.0,
+        y: 1.0,
+        z: 1.0,
+    };
+
+    pub const fn zero() -> Self {
+        Self::ZERO
     }
-    pub fn one() -> Self {
-        Vec3 {
-            x: 1.0,
-            y: 1.0,
-            z: 1.0,
-        }
+    pub const fn one() -> Self {
+        Self::ONE
     }
     pub fn add_vec(&self, other: &Self) -> Self {
         Vec3 {
@@ -214,9 +224,6 @@ ops_define!(Add);
 ops_define!(Sub);
 ops_define!(Mul);
 ops_define!(Div);
-
-#[allow(dead_code)]
-pub type Pos = Vec3;
 
 #[cfg(test)]
 mod tests {
