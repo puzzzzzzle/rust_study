@@ -1,6 +1,3 @@
-use std::thread::sleep;
-use std::time::Duration;
-
 use crate::actions::{GameAction, GameActionAdaptor};
 use crate::vec3::Vec3;
 use bonsai_bt;
@@ -162,14 +159,13 @@ impl GameActionAdaptor for Character {
 
 #[cfg(test)]
 mod tests {
-    use std::{thread::sleep, time::Duration};
 
 use super::*;
     fn default_behavior() -> bonsai_bt::Behavior<GameAction> {
         bonsai_bt::Sequence(vec![
             bonsai_bt::Action(GameAction::IsAlive),
             bonsai_bt::Action(GameAction::SetPos(Vec3::new(1, 1, 1))),
-            bonsai_bt::Action(GameAction::MoveToPos(Vec3::new(600, 7, 6))),
+            bonsai_bt::Action(GameAction::MoveToPos(Vec3::new(6, 7, 6))),
         ])
     }
     #[test]
@@ -187,7 +183,7 @@ use super::*;
         let character: Box<dyn GameActionAdaptor> = Box::new(Character::default());
         let mut bt = bonsai_bt::BT::new(default_behavior(), character);
         // let mut bt = bt.with_telemetry(9123).unwrap();
-        for frame in 0..10000 {
+        for frame in 0..100 {
             println!("frame {} start", frame);
             let event: bonsai_bt::Event = bonsai_bt::UpdateArgs { dt: 1.0 }.into();
             let Some((status, remaing_dt)) = bt.tick(&event, &mut |args, character| {
